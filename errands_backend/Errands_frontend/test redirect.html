@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Debug Registration</title>
+  <style>
+    body { font-family: sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
+    .log { background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 10px 0; font-family: monospace; font-size: 13px; }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    button { padding: 12px 24px; background: #2563EB; color: white; border: none; border-radius: 6px; cursor: pointer; margin: 5px; }
+    input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin: 5px; width: 250px; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Registration Debug Tool</h1>
+  
+  <div>
+    <h3>Step 1: Test Registration</h3>
+    <input type="text" id="username" placeholder="Username" value="test_client_123"/>
+    <input type="email" id="email" placeholder="Email" value="test@test.com"/>
+    <input type="tel" id="phone" placeholder="Phone" value="+254712345678"/>
+    <input type="text" id="location" placeholder="Location" value="Nairobi"/>
+    <input type="password" id="password" placeholder="Password" value="password123"/>
+    <br>
+    <button onclick="testRegister()">Register Client</button>
+    <button onclick="testLogin()">Login Client</button>
+    <button onclick="testUser()">Check Current User</button>
+    <button onclick="clearLogs()">Clear Logs</button>
+  </div>
+
+  <div id="logs"></div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:8000';
+    
+    function log(msg, type='info') {
+      const div = document.createElement('div');
+      div.className = `log ${type}`;
+      div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      document.getElementById('logs').prepend(div);
+    }
+
+    function clearLogs() {
+      document.getElementById('logs').innerHTML = '';
+    }
+
+    async function testRegister() {
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const phone_number = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+      const location = document.getElementById('location').value;
+
+      log('🔄 Starting registration...', 'info');
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/register/client/`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, phone_number, password, location })
+        });
+
+        log(`📡 Response Status: ${res.status} ${res.statusText}`, 'info');
+        
+        const data = await res.json();
+        log(`📦 Response Data: ${JSON.stringify(data, null, 2)}`, 'info');
+
+        if (res.ok) {
+          log('✅ Registration successful!', 'success');
+          log('🔄 Now testing auto-login...', 'info');
+          
+          // Try auto-login
+          const loginRes = await fetch(`${API_BASE}/api/auth/login/`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+
+          log(`📡 Login Response: ${loginRes.status} ${loginRes.statusText}`, 'info');
+          const loginData = await loginRes.json();
+          log(`📦 Login Data: ${JSON.stringify(loginData, null, 2)}`, 'info');
+
+          if (loginRes.ok) {
+            log('✅ Auto-login successful!', 'success');
+            log(`👤 User role: ${loginData.user.role}`, 'info');
+            
+            // Check what dashboard to redirect to
+            if (loginData.user.role && loginData.user.role.includes('client')) {
+              log('🎯 Should redirect to: client-dashboard.html', 'success');
+              log('⏳ Redirecting in 3 seconds...', 'info');
+              setTimeout(() => {
+                window.location.href = 'client-dashboard.html';
+              }, 3000);
+            } else {
+              log('❌ Role does not include "client"!', 'error');
+            }
+          } else {
+            log('❌ Auto-login failed!', 'error');
+          }
+        } else {
+          log('❌ Registration failed!', 'error');
+        }
+      } catch (err) {
+        log(`❌ Error: ${err.message}`, 'error');
+        log(`Stack: ${err.stack}`, 'error');
+      }
+    }
+
+    async function testLogin() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      log('🔄 Testing login...', 'info');
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login/`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        log(`📡 Response: ${res.status} ${res.statusText}`, 'info');
+        const data = await res.json();
+        log(`📦 Data: ${JSON.stringify(data, null, 2)}`, 'info');
+
+        if (res.ok) {
+          log('✅ Login successful!', 'success');
+          log(`👤 Username: ${data.user.username}`, 'info');
+          log(`🎭 Role: ${data.user.role}`, 'info');
+        } else {
+          log('❌ Login failed!', 'error');
+        }
+      } catch (err) {
+        log(`❌ Error: ${err.message}`, 'error');
+      }
+    }
+
+    async function testUser() {
+      log('🔄 Checking current user...', 'info');
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/user/`, {
+          credentials: 'include'
+        });
+
+        log(`📡 Response: ${res.status} ${res.statusText}`, 'info');
+        
+        if (res.ok) {
+          const data = await res.json();
+          log(`📦 Current User: ${JSON.stringify(data, null, 2)}`, 'success');
+        } else {
+          log('❌ Not logged in or error', 'error');
+        }
+      } catch (err) {
+        log(`❌ Error: ${err.message}`, 'error');
+      }
+    }
+
+    // Check on page load
+    log('✅ Debug tool loaded. Click buttons to test.', 'info');
+    log(`🌐 API Base: ${API_BASE}`, 'info');
+  </script>
+</body>
+</html>

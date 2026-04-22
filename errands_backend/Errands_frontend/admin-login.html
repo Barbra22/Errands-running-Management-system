@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task Buddy — Admin Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand: #0f766e;
+      --brand-2: #0d9488;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bad: #dc2626;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 24px rgba(15, 118, 110, 0.08);
+    }
+    .login-card .brand {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+    .login-card .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 28px;
+    }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: var(--brand); }
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: #fef2f2; color: var(--bad); border: 1px solid #fecaca; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand);
+      color: white;
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--brand-2); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand">Task Buddy</div>
+    <div class="subtitle">Admin Panel Login</div>
+    <div class="alert" id="alert"></div>
+    <form onsubmit="return handleLogin(event)">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="btn" type="submit" id="loginBtn">Sign In</button>
+    </form>
+    <a class="back-link" href="index.html?stay=1">&larr; Back to Task Buddy</a>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:8000';
+
+    function showAlert(msg) {
+      const el = document.getElementById('alert');
+      el.textContent = msg;
+      el.className = 'alert show error';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      document.getElementById('alert').className = 'alert';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.error || data.detail || 'Login failed.');
+          return;
+        }
+
+        // Check that user is staff/admin
+        let role = data.user && data.user.role;
+        if (typeof role === 'string') { try { role = JSON.parse(role); } catch {} }
+        role = Array.isArray(role) ? role[0] : role;
+        const roleStr = String(role || '');
+
+        if (!roleStr.includes('admin')) {
+          // Not an admin — call logout to invalidate the token we just got
+          try {
+            await fetch(`${API_BASE}/api/auth/logout/`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Token ${data.token}` }
+            });
+          } catch {}
+          showAlert('Access denied. Admin credentials required.');
+          return;
+        }
+
+        localStorage.setItem('authToken', data.token);
+        localStorage.setItem('userRole', role);
+        localStorage.setItem('userName', data.user.username);
+        window.location.href = 'admin-dashboard.html';
+      } catch {
+        showAlert('Could not connect. Is the server running?');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+
+      return false;
+    }
+
+    // If already logged in as admin, go straight to dashboard
+    (async () => {
+      const token = localStorage.getItem('authToken');
+      const role = localStorage.getItem('userRole');
+      if (token && String(role || '').includes('admin')) {
+        try {
+          const res = await fetch(`${API_BASE}/api/auth/user/`, {
+            headers: { 'Authorization': `Token ${token}` }
+          });
+          if (res.ok) {
+            window.location.href = 'admin-dashboard.html';
+          }
+        } catch {}
+      }
+    })();
+  </script>
+</body>
+</html>

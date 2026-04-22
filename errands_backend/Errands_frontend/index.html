@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task Buddy — Your Time is Precious. We'll Handle the Rest.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:#4F6EF7; --blue-dark:#3B55D9; --purple:#7C3AED; --purple-light:#8B5CF6;
+      --grad:linear-gradient(135deg,#4F6EF7 0%,#7C3AED 100%);
+      --grad-cta:linear-gradient(135deg,#4169E1 0%,#8B2BE2 100%);
+      --white:#ffffff; --bg:#f8faff; --bg-blue:#EEF2FF; --text:#111827;
+      --text-mid:#374151; --muted:#6B7280; --border:#E5E7EB; --yellow:#F59E0B;
+      --radius:16px; --radius-sm:10px;
+      --shadow:0 4px 20px rgba(79,110,247,0.12);
+      --shadow-lg:0 8px 40px rgba(79,110,247,0.18);
+      --t:0.25s ease;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--white); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    nav { position:fixed; top:0; left:0; right:0; z-index:200; display:flex; align-items:center; justify-content:space-between; padding:18px 60px; background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); transition:all var(--t); }
+    nav.scrolled { padding:12px 60px; box-shadow:0 2px 16px rgba(0,0,0,0.07); }
+    .nav-logo { font-weight:800; font-size:1.35rem; color:var(--blue); letter-spacing:-0.3px; cursor:pointer; }
+    .nav-links { display:flex; gap:36px; list-style:none; }
+    .nav-links a { color:var(--text-mid); text-decoration:none; font-size:0.9rem; font-weight:500; transition:color var(--t); }
+    .nav-links a:hover { color:var(--blue); }
+    .nav-right { display:flex; align-items:center; gap:12px; }
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:8px; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.875rem; font-weight:600; cursor:pointer; border:none; transition:all var(--t); text-decoration:none; }
+    .btn-text { background:transparent; color:var(--text); border:none; padding:10px 16px; }
+    .btn-text:hover { color:var(--blue); }
+    .btn-dark { background:var(--text); color:var(--white); border-radius:8px; }
+    .btn-dark:hover { background:#1f2937; transform:translateY(-1px); box-shadow:var(--shadow); }
+    .btn-outline { background:transparent; color:var(--text); border:1.5px solid var(--border); border-radius:8px; }
+    .btn-outline:hover { border-color:var(--blue); color:var(--blue); }
+    .btn-primary { background:var(--grad); color:var(--white); border-radius:8px; }
+    .btn-primary:hover { opacity:0.9; transform:translateY(-1px); box-shadow:var(--shadow); }
+    .btn-white { background:var(--white); color:var(--blue); border-radius:8px; font-weight:700; }
+    .btn-white:hover { background:#f0f4ff; }
+    .btn-white-outline { background:transparent; color:var(--white); border:2px solid rgba(255,255,255,0.6); border-radius:8px; }
+    .btn-white-outline:hover { background:rgba(255,255,255,0.1); }
+    .btn-lg { padding:15px 28px; font-size:1rem; border-radius:10px; }
+    .btn-full { width:100%; justify-content:center; border-radius:var(--radius-sm); padding:13px; }
+    .hero { min-height:100vh; display:flex; align-items:center; padding:100px 60px 60px; background:linear-gradient(135deg,#f0f4ff 0%,#faf5ff 50%,#f0f9ff 100%); gap:60px; }
+    .hero-left { flex:1; max-width:580px; }
+    .hero-avatars { display:flex; align-items:center; gap:10px; margin-bottom:28px; animation:fadeUp 0.5s ease both; }
+    .avatar-stack { display:flex; }
+    .avatar-stack span { width:36px; height:36px; border-radius:50%; border:2.5px solid var(--white); margin-left:-10px; display:block; }
+    .avatar-stack span:first-child { margin-left:0; }
+    .a1 { background:linear-gradient(135deg,#a78bfa,#7c3aed); }
+    .a2 { background:linear-gradient(135deg,#60a5fa,#3b82f6); }
+    .a3 { background:linear-gradient(135deg,#f472b6,#ec4899); }
+    .a4 { background:linear-gradient(135deg,#34d399,#059669); }
+    .hero-avatars p { font-size:0.85rem; color:var(--muted); font-weight:500; }
+    .hero-avatars strong { color:var(--text); }
+    .hero h1 { font-size:clamp(2.4rem,4.5vw,3.6rem); font-weight:800; line-height:1.15; letter-spacing:-1.5px; color:var(--text); margin-bottom:20px; animation:fadeUp 0.5s 0.05s ease both; }
+    .hero h1 .blue { color:var(--blue); }
+    .hero-sub { font-size:1.05rem; color:var(--muted); line-height:1.7; font-weight:400; max-width:480px; margin-bottom:36px; animation:fadeUp 0.5s 0.1s ease both; }
+    .hero-btns { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px; animation:fadeUp 0.5s 0.15s ease both; }
+    .hero-rating { display:flex; align-items:center; gap:10px; animation:fadeUp 0.5s 0.2s ease both; }
+    .stars { color:var(--yellow); font-size:1.1rem; letter-spacing:1px; }
+    .hero-rating p { font-size:0.875rem; color:var(--muted); }
+    .hero-rating strong { color:var(--text); }
+    .hero-right { flex:1; position:relative; display:flex; justify-content:center; animation:fadeUp 0.5s 0.1s ease both; }
+    .hero-img-wrap { width:100%; max-width:560px; height:460px; border-radius:24px; overflow:hidden; position:relative; background:linear-gradient(135deg,#e0e7ff,#f3e8ff); }
+    .hero-img-placeholder { width:100%; height:100%; background:linear-gradient(160deg,#dde4ff 0%,#ede9fe 60%,#fce7f3 100%); display:flex; align-items:center; justify-content:center; font-size:5rem; }
+    .hero-badge { position:absolute; bottom:28px; right:-20px; background:var(--white); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 32px rgba(0,0,0,0.12); animation:slideIn 0.6s 0.3s ease both; }
+    .badge-icon { width:36px; height:36px; border-radius:50%; background:#dcfce7; display:flex; align-items:center; justify-content:center; color:#16a34a; font-size:1rem; flex-shrink:0; }
+    .hero-badge strong { display:block; font-size:0.875rem; font-weight:700; color:var(--text); }
+    .hero-badge span { font-size:0.78rem; color:var(--muted); }
+    @keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .section { padding:90px 60px; }
+    .section-center { text-align:center; }
+    .pill-tag { display:inline-block; padding:6px 18px; border-radius:100px; font-size:0.8rem; font-weight:600; margin-bottom:18px; }
+    .pill-blue { background:#EEF2FF; color:var(--blue); }
+    .pill-purple { background:#F5F3FF; color:var(--purple); }
+    .pill-purple-solid { background:var(--purple); color:var(--white); }
+    .section-title { font-size:clamp(1.8rem,3vw,2.6rem); font-weight:800; letter-spacing:-1px; line-height:1.2; color:var(--text); margin-bottom:14px; }
+    .section-sub { font-size:1rem; color:var(--muted); max-width:560px; margin:0 auto; line-height:1.65; }
+    .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; }
+    .feature-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:32px 28px; transition:all var(--t); }
+    .feature-card:hover { box-shadow:var(--shadow); border-color:rgba(79,110,247,0.2); transform:translateY(-3px); }
+    .feat-icon { width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:18px; }
+    .feat-blue { background:#EEF2FF; }
+    .feat-purple { background:#F5F3FF; }
+    .feat-yellow { background:#FFFBEB; }
+    .feat-green { background:#ECFDF5; }
+    .feat-red { background:#FFF1F2; }
+    .feat-indigo { background:#EEF2FF; }
+    .feature-card h3 { font-size:1.05rem; font-weight:700; margin-bottom:10px; color:var(--text); }
+    .feature-card p { font-size:0.875rem; color:var(--muted); line-height:1.65; }
+    .hiw-bg { background:linear-gradient(135deg,#f0f4ff 0%,#f5f3ff 100%); }
+    .hiw-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:56px; position:relative; }
+    .hiw-grid::before { content:''; position:absolute; top:36px; left:calc(12.5% + 28px); right:calc(12.5% + 28px); height:2px; background:repeating-linear-gradient(90deg,var(--blue) 0,var(--blue) 8px,transparent 8px,transparent 16px); z-index:0; }
+    .hiw-card { background:var(--white); border-radius:var(--radius); padding:28px 24px 32px; position:relative; z-index:1; box-shadow:0 2px 16px rgba(0,0,0,0.06); transition:all var(--t); }
+    .hiw-card:hover { box-shadow:var(--shadow); transform:translateY(-4px); }
+    .hiw-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .hiw-icon { width:52px; height:52px; border-radius:14px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+    .hiw-num { font-size:2.5rem; font-weight:800; color:rgba(79,110,247,0.15); line-height:1; }
+    .hiw-card h3 { font-size:1rem; font-weight:700; color:var(--text); margin-bottom:10px; }
+    .hiw-card p { font-size:0.85rem; color:var(--muted); line-height:1.65; }
+    .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:52px; }
+    .service-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:28px 24px; position:relative; transition:all var(--t); }
+    .service-card:hover { box-shadow:var(--shadow); border-color:rgba(79,110,247,0.25); transform:translateY(-3px); }
+    .service-icon { width:56px; height:56px; border-radius:14px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:18px; color:white; }
+    .service-badge { position:absolute; top:16px; right:16px; background:var(--blue); color:var(--white); font-size:0.7rem; font-weight:700; padding:3px 10px; border-radius:100px; }
+    .service-card h3 { font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--text); }
+    .service-card p { font-size:0.85rem; color:var(--muted); line-height:1.6; }
+    .services-contact { text-align:center; margin-top:36px; font-size:0.9rem; color:var(--muted); }
+    .services-contact a { color:var(--blue); font-weight:600; text-decoration:none; }
+    .testimonials-bg { background:#EEF2FF; }
+    .testimonials-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:52px; }
+    .testimonial-card { background:var(--white); border-radius:var(--radius); padding:28px 24px; transition:all var(--t); box-shadow:0 2px 12px rgba(0,0,0,0.05); }
+    .testimonial-card:hover { box-shadow:var(--shadow); transform:translateY(-3px); }
+    .t-stars { color:var(--yellow); font-size:1.1rem; margin-bottom:14px; letter-spacing:2px; }
+    .t-text { font-size:0.9rem; color:var(--text-mid); line-height:1.7; font-style:italic; margin-bottom:20px; }
+    .t-author { display:flex; align-items:center; gap:12px; }
+    .t-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; overflow:hidden; background:#e5e7eb; }
+    .t-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+    .t-name { font-size:0.875rem; font-weight:700; color:var(--text); }
+    .t-role { font-size:0.78rem; color:var(--muted); }
+    .cta-section { background:var(--grad-cta); padding:90px 60px; text-align:center; position:relative; overflow:hidden; }
+    .cta-section::before { content:''; position:absolute; top:-100px; left:-100px; width:400px; height:400px; background:rgba(255,255,255,0.07); border-radius:50%; }
+    .cta-section::after { content:''; position:absolute; bottom:-80px; right:-80px; width:300px; height:300px; background:rgba(255,255,255,0.05); border-radius:50%; }
+    .cta-section h2 { font-size:clamp(2rem,3.5vw,2.8rem); font-weight:800; color:var(--white); margin-bottom:16px; letter-spacing:-1px; position:relative; z-index:1; }
+    .cta-section p { font-size:1rem; color:rgba(255,255,255,0.85); max-width:560px; margin:0 auto 36px; line-height:1.65; position:relative; z-index:1; }
+    .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; position:relative; z-index:1; }
+    .cta-trust { font-size:0.82rem; color:rgba(255,255,255,0.7); position:relative; z-index:1; }
+    .cta-trust span { margin:0 8px; }
+    footer { background:#111827; padding:64px 60px 36px; color:var(--white); }
+    .footer-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px; }
+    .footer-brand .brand-name { font-size:1.2rem; font-weight:800; color:var(--white); margin-bottom:10px; }
+    .footer-brand p { font-size:0.85rem; color:#9CA3AF; line-height:1.65; margin-bottom:20px; max-width:220px; }
+    .social-links { display:flex; gap:14px; }
+    .social-links a { width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); color:#9CA3AF; display:flex; align-items:center; justify-content:center; font-size:0.9rem; text-decoration:none; transition:all var(--t); }
+    .social-links a:hover { background:var(--blue); color:var(--white); }
+    .footer-col h4 { font-size:0.875rem; font-weight:700; color:var(--white); margin-bottom:16px; }
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .footer-col ul li a { font-size:0.85rem; color:#9CA3AF; text-decoration:none; transition:color var(--t); cursor:pointer; }
+    .footer-col ul li a:hover { color:var(--white); }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,0.08); padding-top:24px; display:flex; align-items:center; justify-content:space-between; }
+    .footer-bottom p { font-size:0.82rem; color:#6B7280; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity var(--t); }
+    .modal-overlay.active { opacity:1; pointer-events:all; }
+    .modal { background:var(--white); border-radius:20px; width:100%; max-width:440px; padding:36px; position:relative; max-height:90vh; overflow-y:auto; transform:translateY(16px) scale(0.98); transition:transform var(--t); box-shadow:0 24px 60px rgba(0,0,0,0.15); }
+    .modal-overlay.active .modal { transform:translateY(0) scale(1); }
+    .modal-close { position:absolute; top:18px; right:18px; width:30px; height:30px; background:var(--bg); border:none; border-radius:50%; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.85rem; transition:all var(--t); }
+    .modal-close:hover { background:#fee2e2; color:#ef4444; }
+    .modal-logo { font-weight:800; font-size:1.2rem; color:var(--blue); margin-bottom:18px; }
+    .modal h2 { font-size:1.5rem; font-weight:800; margin-bottom:4px; color:var(--text); }
+    .modal-sub { font-size:0.875rem; color:var(--muted); margin-bottom:24px; }
+    .auth-tabs { display:flex; gap:4px; background:var(--bg); border-radius:8px; padding:4px; margin-bottom:22px; }
+    .auth-tab { flex:1; padding:8px; border:none; background:transparent; color:var(--muted); font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; font-weight:600; cursor:pointer; border-radius:6px; transition:all var(--t); }
+    .auth-tab.active { background:var(--white); color:var(--blue); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .role-selector { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+    .role-opt { padding:14px 10px; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--white); cursor:pointer; text-align:center; transition:all var(--t); font-family:'Plus Jakarta Sans',sans-serif; }
+    .role-opt:hover { border-color:var(--blue); }
+    .role-opt.selected { border-color:var(--blue); background:#EEF2FF; }
+    .role-opt-icon { font-size:1.3rem; display:block; margin-bottom:4px; }
+    .role-opt-label { font-size:0.78rem; font-weight:700; display:block; color:var(--text); }
+    .role-opt-sub { font-size:0.7rem; color:var(--muted); display:block; margin-top:2px; }
+    .role-opt.selected .role-opt-label { color:var(--blue); }
+    .form-group { margin-bottom:13px; }
+    .form-group label { display:block; font-size:0.78rem; font-weight:700; color:var(--text-mid); margin-bottom:5px; }
+    .form-group input { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:11px 13px; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:0.875rem; outline:none; transition:all var(--t); }
+    .form-group input::placeholder { color:var(--muted); }
+    .form-group input:focus { border-color:var(--blue); background:var(--white); box-shadow:0 0 0 3px rgba(79,110,247,0.1); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-footer { text-align:center; margin-top:16px; font-size:0.8rem; color:var(--muted); }
+    .form-footer a { color:var(--blue); cursor:pointer; font-weight:600; }
+    .alert { padding:10px 13px; border-radius:8px; font-size:0.83rem; margin-bottom:14px; display:none; }
+    .alert.show { display:block; }
+    .alert-error { background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; }
+    .alert-success { background:#F0FDF4; color:#15803D; border:1px solid #BBF7D0; }
+    .spinner { width:15px; height:15px; border:2px solid rgba(255,255,255,0.3); border-top-color:var(--white); border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .btn.loading .spinner { display:inline-block; }
+    .btn.loading .btn-text { opacity:0.7; }
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--white); border:1px solid var(--border); border-radius:12px; padding:13px 16px; display:flex; align-items:center; gap:10px; font-size:0.85rem; color:var(--text); z-index:9999; transform:translateY(70px); opacity:0; transition:all 0.35s cubic-bezier(0.4,0,0.2,1); min-width:260px; box-shadow:var(--shadow); }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast-icon { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; }
+    .toast.success .toast-icon { background:#DCFCE7; color:#16A34A; }
+    .toast.error .toast-icon { background:#FEE2E2; color:#DC2626; }
+    @media(max-width:900px){
+      nav{padding:16px 24px;} nav.scrolled{padding:12px 24px;}
+      .nav-links{display:none;}
+      .hero{flex-direction:column;padding:100px 24px 60px;}
+      .hero-right{display:none;}
+      .section{padding:64px 24px;}
+      .features-grid,.services-grid,.testimonials-grid,.hiw-grid{grid-template-columns:1fr;}
+      .footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
+      .cta-section{padding:64px 24px;}
+      footer{padding:48px 24px 28px;}
+      .footer-bottom{flex-direction:column;gap:10px;text-align:center;}
+      .modal{padding:28px 20px;}
+      .form-row{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-logo">Task Buddy</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#testimonials">Testimonials</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn btn-text" id="topSignInBtn" onclick="openModal('login')">Sign In</button>
+    <button class="btn btn-dark" id="topGetStartedBtn" onclick="openModal('register')">Get Started</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-avatars">
+      <div class="avatar-stack"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="a4"></span></div>
+      <p>Trusted by <strong>50,000+</strong> users</p>
+    </div>
+    <h1>Your Time is Precious.<br/><span class="blue">We'll Handle the Rest.</span></h1>
+    <p class="hero-sub">From grocery shopping to dry cleaning, package delivery to pharmacy runs — we take care of your everyday errands so you can focus on what matters most.</p>
+    <div class="hero-btns">
+      <button class="btn btn-dark btn-lg" onclick="openModal('register')">Book Your First Errand &nbsp;→</button>
+      <button class="btn btn-outline btn-lg" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">How It Works</button>
+    </div>
+    <div class="hero-rating">
+      <div class="stars">★★★★★</div>
+      <p><strong>4.9/5</strong> &nbsp;·&nbsp; <strong>2,500+</strong> errands completed this week</p>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img src="assets/images/hero-delivery.jpg" alt="Task Buddy runner delivering groceries" style="width:100%;height:100%;object-fit:cover;object-position:50% 22%;border-radius:24px;" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=hero-img-placeholder>📦</div>'"/>
+    </div>
+    <div class="hero-badge">
+      <div class="badge-icon">✓</div>
+      <div><strong>Errand Complete!</strong><span>Delivered in 45 mins</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-center">
+    <div class="pill-tag pill-blue">Why Choose Us</div>
+    <h2 class="section-title">Everything You Need for<br/>Stress-Free Errands</h2>
+    <p class="section-sub">We've built the perfect platform to make running errands effortless, secure, and reliable.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feat-icon feat-blue">🕐</div><h3>Save Time</h3><p>Get back hours in your day. Our runners handle your errands while you focus on what's important.</p></div>
+    <div class="feature-card"><div class="feat-icon feat-purple">🛡️</div><h3>Trusted &amp; Secure</h3><p>All runners are background-checked and insured. Your items and information are always safe.</p></div>
+    <div class="feature-card"><div class="feat-icon feat-yellow">⚡</div><h3>Lightning Fast</h3><p>Same-day service with fast status updates. Most errands completed within 2 hours.</p></div>
+    <div class="feature-card"><div class="feat-icon feat-green">💲</div><h3>Transparent Pricing</h3><p>No hidden fees. Set your budget upfront and only pay what you agree to.</p></div>
+    <div class="feature-card"><div class="feat-icon feat-red">📱</div><h3>M-Pesa Only Payments</h3><p>Simple, secure payments through M-Pesa for every errand completed on Task Buddy.</p></div>
+    <div class="feature-card"><div class="feat-icon feat-indigo">🎧</div><h3>24/7 Support</h3><p>Our support team is always available to help with any questions or issues you have.</p></div>
+  </div>
+</section>
+
+<section class="section hiw-bg" id="how-it-works">
+  <div class="section-center">
+    <div class="pill-tag pill-blue" style="background:var(--blue);color:var(--white);">Simple Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Getting your errands done has never been easier. Just four simple steps.</p>
+  </div>
+  <div class="hiw-grid">
+    <div class="hiw-card"><div class="hiw-top"><div class="hiw-icon">📋</div><div class="hiw-num">01</div></div><h3>Tell Us What You Need</h3><p>Create an account, post your errand with a title, description and your offered budget. Takes less than 2 minutes.</p></div>
+    <div class="hiw-card"><div class="hiw-top"><div class="hiw-icon">🏃</div><div class="hiw-num">02</div></div><h3>We Match You with a Runner</h3><p>A verified runner near you sees your errand and accepts it instantly through our platform.</p></div>
+    <div class="hiw-card"><div class="hiw-top"><div class="hiw-icon">📦</div><div class="hiw-num">03</div></div><h3>Your Errand Gets Done</h3><p>The runner completes your errand professionally and marks it done. You get notified immediately.</p></div>
+    <div class="hiw-card"><div class="hiw-top"><div class="hiw-icon">✅</div><div class="hiw-num">04</div></div><h3>Pay via M-Pesa &amp; Rate</h3><p>Pay securely through M-Pesa only, then rate your runner to help build community trust.</p></div>
+  </div>
+</section>
+
+<section class="section" id="services" style="background:var(--white);padding-top:20px;">
+  <div class="section-center">
+    <div class="pill-tag pill-purple">Our Services</div>
+    <h2 class="section-title">We Handle Any Errand<br/>You Can Think Of</h2>
+    <p class="section-sub">From everyday tasks to special requests, our verified runners are ready to help.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card"><div class="service-icon">🛒</div><div class="service-badge">Popular</div><h3>Grocery Shopping</h3><p>Post a grocery errand with your list and budget. A runner shops and delivers to your door.</p></div>
+    <div class="service-card"><div class="service-icon">📦</div><div class="service-badge">Popular</div><h3>Package Delivery</h3><p>Need to send documents or items across town? Post a delivery errand and a runner handles it.</p></div>
+    <div class="service-card"><div class="service-icon">💊</div><h3>Pharmacy Runs</h3><p>Prescription pickups or over-the-counter medication delivered fast to you.</p></div>
+    <div class="service-card"><div class="service-icon">👕</div><h3>Dry Cleaning &amp; Laundry</h3><p>Pickup and drop-off at your favourite cleaners — no need to leave home.</p></div>
+    <div class="service-card"><div class="service-icon">🔧</div><h3>Hardware &amp; Supplies</h3><p>Need building materials or supplies? Post the errand and we'll get them for you quickly.</p></div>
+    <div class="service-card"><div class="service-icon">🎁</div><h3>Custom Errands</h3><p>Anything else? Post any custom errand with your description and let a runner take care of it.</p></div>
+  </div>
+  <p class="services-contact">Don't see what you need? <a href="javascript:void(0)" onclick="showContactModal()">Contact us</a> for any custom request.</p>
+</section>
+
+<section class="section testimonials-bg" id="testimonials">
+  <div class="section-center">
+    <div class="pill-tag pill-purple-solid">Testimonials</div>
+    <h2 class="section-title">Loved by Kenyans Across Nairobi</h2>
+    <p class="section-sub">See what Kenyan customers have to say about their experience with Task Buddy.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-text">"I work in Westlands and barely get time for personal errands. Task Buddy handles my groceries and pharmacy pickups quickly, and M-Pesa payment is very easy."</p><div class="t-author"><div class="t-avatar"><img src="assets/images/testimonial-wanjiku.jpg" alt="Wanjiku Njoroge"/></div><div><div class="t-name">Wanjiku Njoroge</div><div class="t-role">HR Manager, Westlands</div></div></div></div>
+    <div class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-text">"For my small business in Kilimani, I regularly send documents and supplies across town. Runners are reliable and communication is always clear."</p><div class="t-author"><div class="t-avatar"><img src="assets/images/testimonial-mercy.jpg" alt="Mercy Atieno"/></div><div><div class="t-name">Mercy Atieno</div><div class="t-role">Small Business Owner, Kilimani</div></div></div></div>
+    <div class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-text">"As a parent in South C, this service saves me so much time. School shopping and pharmacy runs are handled fast, and paying by M-Pesa is straightforward."</p><div class="t-author"><div class="t-avatar"><img src="assets/images/testimonial-amina.jpg" alt="Amina Hassan"/></div><div><div class="t-name">Amina Hassan</div><div class="t-role">Parent, South C</div></div></div></div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready to Get Your Time Back?</h2>
+  <p>Join thousands of happy customers who trust Task Buddy with their daily tasks. Your first errand comes with a special discount!</p>
+  <div class="cta-btns">
+    <button class="btn btn-white btn-lg" onclick="openModal('register')">Get Started Free &nbsp;→</button>
+    <button class="btn btn-white-outline btn-lg" onclick="openModal('login')">Sign In</button>
+  </div>
+  <p class="cta-trust">No credit card required <span>•</span> Cancel anytime</p>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="brand-name">Task Buddy</div>
+      <p>Making life easier, one errand at a time. Your trusted partner for all daily tasks.</p>
+      <div class="social-links">
+        <a href="https://facebook.com/taskbuddy" target="_blank" title="Facebook">f</a>
+        <a href="https://twitter.com/taskbuddy" target="_blank" title="Twitter">𝕏</a>
+        <a href="https://linkedin.com/company/taskbuddy" target="_blank" title="LinkedIn">in</a>
+        <a href="https://instagram.com/taskbuddy" target="_blank" title="Instagram">ig</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Grocery Shopping</a></li>
+        <li><a href="#services">Dry Cleaning</a></li>
+        <li><a href="#services">Pharmacy Runs</a></li>
+        <li><a href="#services">Package Delivery</a></li>
+        <li><a href="#services">Custom Errands</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a onclick="showAboutModal()">About Us</a></li>
+        <li><a onclick="showCareersModal()">Careers</a></li>
+        <li><a onclick="openModal('register-runner')">Become a Runner</a></li>
+        <li><a onclick="showComingSoon('Press')">Press</a></li>
+        <li><a onclick="showComingSoon('Blog')">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a onclick="showHelpModal()">Help Center</a></li>
+        <li><a onclick="showSafetyModal()">Safety</a></li>
+        <li><a onclick="showContactModal()">Contact Us</a></li>
+        <li><a onclick="showComingSoon('Privacy Policy')">Privacy Policy</a></li>
+        <li><a onclick="showComingSoon('Terms of Service')">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Task Buddy. All rights reserved.</p>
+    <p>Made with ❤️ in Nairobi, Kenya</p>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">Task Buddy</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')" id="tabLogin">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')" id="tabRegister">Sign Up</button>
+    </div>
+
+    <div class="alert" id="authAlert"></div>
+    <div id="loginForm">
+      <h2>Welcome back</h2>
+      <p class="modal-sub">Sign in to your Task Buddy account.</p>
+	      <form id="loginFormEl" onsubmit="handleLogin(event); return false;" action="javascript:void(0)">
+        <div class="form-group"><label>Username</label><input type="text" id="loginUsername" placeholder="your_username" required/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" required/></div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn" onclick="addDebug('Login button clicked'); "><span class="btn-text">Sign In</span><div class="spinner"></div></button>
+      </form>
+      <div class="form-footer">No account? <a onclick="switchTab('register')">Sign up free</a></div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <h2>Create account</h2>
+      <p class="modal-sub">Join Task Buddy today. It's free.</p>
+      <div class="role-selector">
+        <button type="button" class="role-opt selected" id="roleClient" onclick="selectRole('client')"><span class="role-opt-icon">🛍️</span><span class="role-opt-label">Client</span><span class="role-opt-sub">Post errands</span></button>
+        <button type="button" class="role-opt" id="roleRunner" onclick="selectRole('runner')"><span class="role-opt-icon">🏃</span><span class="role-opt-label">Runner</span><span class="role-opt-sub">Earn money</span></button>
+      </div>
+	      <form id="registerFormEl" onsubmit="handleRegister(event); return false;" action="javascript:void(0)">
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="regFirstName" placeholder="Jane"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="regLastName" placeholder="Doe"/></div>
+        </div>
+        <div class="form-group"><label>Username</label><input type="text" id="regUsername" placeholder="jane_doe" required/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="jane@example.com" required/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="+254712345678" required/></div>
+        <div class="form-group" id="locationGroup"><label>Location</label><input type="text" id="regLocation" placeholder="Nairobi, Kenya"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min. 8 characters" required/></div>
+        <button type="submit" class="btn btn-primary btn-full" id="registerBtn" onclick="addDebug('Register button clicked'); "><span class="btn-text">Create Account</span><div class="spinner"></div></button>
+      </form>
+      <div class="form-footer">Already have an account? <a onclick="switchTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon"></div><span id="toastMsg"></span></div>
+
+<!-- DEBUG OVERLAY (removed) -->
+<!-- debugOverlay removed to disable the green debug overlay; addDebug now guards its use. -->
+
+<script>
+/* v2.0 - All links working */
+const API_BASE='http://127.0.0.1:8000';
+let selectedRole='client';
+let debugLog = [];
+
+// DEBUG FUNCTION
+function addDebug(msg) {
+  debugLog.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+  console.log(msg);
+  const overlay = document.getElementById('debugOverlay');
+  if (overlay) {
+    overlay.textContent = debugLog.slice(-10).join('\n');
+    overlay.style.display = 'block';
+  }
+}
+
+addDebug('Index.html loaded');
+addDebug('API_BASE: ' + API_BASE);
+
+// if the user already has a token stored we should jump them straight
+// to their dashboard instead of letting them stay on the marketing page.
+// however we don't want to redirect just because some stale value is in
+// localStorage – so we verify the token with the server first.
+window.addEventListener('load', () => {
+  const stayOnLanding = new URLSearchParams(window.location.search).get('stay') === '1';
+  if (stayOnLanding) {
+    addDebug('stay=1 detected, skipping auto-redirect to dashboard');
+    return;
+  }
+  const token = localStorage.getItem('authToken');
+  const role = localStorage.getItem('userRole');
+  addDebug('Page load auth check, token=' + (token ? 'present' : 'none') + ', role=' + role);
+  if (token && role) {
+    // validate by calling current user endpoint
+    fetch(`${API_BASE}/api/auth/user/`, {
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Token ${token}` }
+    }).then(res => {
+      if (res.ok) {
+        return res.json().then(user => {
+          const serverRole = Array.isArray(user.role) ? user.role[0] : user.role;
+          localStorage.setItem('userRole', serverRole || 'client');
+          addDebug('server validation succeeded, role=' + serverRole + ', redirecting');
+          const roleString = String(serverRole || '');
+          const redirectUrl = roleString.includes('admin')
+            ? 'admin-dashboard.html'
+            : (roleString.includes('runner') ? 'runner-dashboard.html' : 'client-dashboard.html');
+          window.location.href = redirectUrl;
+        });
+      } else {
+        addDebug('server validation failed (' + res.status + '), clearing storage');
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userName');
+      }
+    }).catch(err => {
+      addDebug('validation request error: ' + err.message);
+      // if server unreachable, just leave them on the page and show error later
+    });
+  }
+});
+
+addDebug('Test: handleLogin function exists: ' + (typeof handleLogin === 'function'));
+addDebug('Test: handleRegister function exists: ' + (typeof handleRegister === 'function'));
+function bindAuthHandlers() {
+  // Keep explicit startup logging. Navigation buttons and forms
+  // are wired via inline onclick/onsubmit attributes.
+  addDebug('Auth handlers ready');
+}
+bindAuthHandlers();
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60)});
+function openModal(type){addDebug('openModal called with type: '+type);document.getElementById('modalOverlay').classList.add('active');document.body.style.overflow='hidden';clearAlert();if(type==='login'){addDebug('Switching to login tab');switchTab('login')}else if(type==='admin-login'){addDebug('Switching to admin login');switchTab('login');showAlert('Admin sign in: use your admin username and password.','success')}else if(type==='register'){addDebug('Switching to register tab');switchTab('register');selectRole('client')}else if(type==='register-runner'){addDebug('Switching to register/runner tab');switchTab('register');selectRole('runner')};addDebug('Modal opened')}
+function openAdminLogin(){openModal('admin-login')}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');document.body.style.overflow='';clearAlert()}
+function handleOverlayClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function switchTab(tab){addDebug('switchTab called: '+tab);clearAlert();const isLogin=tab==='login';addDebug('isLogin: '+isLogin);document.getElementById('loginForm').style.display=isLogin?'block':'none';document.getElementById('registerForm').style.display=isLogin?'none':'block';document.getElementById('tabLogin').classList.toggle('active',isLogin);document.getElementById('tabRegister').classList.toggle('active',!isLogin);addDebug('Tab switched to: '+tab)}
+function selectRole(role){selectedRole=role;document.getElementById('roleClient').classList.toggle('selected',role==='client');document.getElementById('roleRunner').classList.toggle('selected',role==='runner');document.getElementById('locationGroup').style.display=role==='client'?'block':'none'}
+function showAlert(msg,type='error'){const el=document.getElementById('authAlert');el.textContent=msg;el.className=`alert show alert-${type}`}
+function clearAlert(){document.getElementById('authAlert').className='alert'}
+function showToast(msg,type='success'){const toast=document.getElementById('toast');document.getElementById('toastIcon').textContent=type==='success'?'✓':'✕';document.getElementById('toastMsg').textContent=msg;toast.className=`toast ${type} show`;setTimeout(()=>toast.classList.remove('show'),3500)}
+function setLoading(btnId,loading){const btn=document.getElementById(btnId);btn.classList.toggle('loading',loading);btn.disabled=loading}
+async function handleLogin(e){
+  try {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    clearAlert();
+    setLoading('loginBtn',true);
+    addDebug('=== LOGIN START ===');
+    const username=document.getElementById('loginUsername').value.trim();
+    const password=document.getElementById('loginPassword').value;
+    const existingToken = localStorage.getItem('authToken');
+    addDebug('Form values - Username: '+username+', Password length: '+password.length);
+    addDebug('Attempting login: '+username);
+    if (existingToken) {
+      addDebug('Existing session detected before login, clearing it first');
+      try {
+        await fetch(`${API_BASE}/api/auth/logout/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Token ${existingToken}` }
+        });
+      } catch (logoutErr) {
+        addDebug('Pre-login logout failed: ' + logoutErr.message);
+      }
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userName');
+    }
+    try{
+      addDebug('Sending to: '+API_BASE+'/api/auth/login/');
+      const res=await fetch(`${API_BASE}/api/auth/login/`,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+      addDebug('Response status: '+res.status);
+      let data = {};
+      let raw = '';
+      try {
+        raw = await res.text();
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        data = {};
+      }
+      addDebug('Response data: ' + (raw ? raw.slice(0, 220) : JSON.stringify(data)));
+      if(res.ok){
+        addDebug('Token value: '+data.token);
+        addDebug('User role: '+JSON.stringify(data.user && data.user.role));
+        addDebug('Login successful!');
+        addDebug('Token: '+(data.token||'NO TOKEN'));
+        localStorage.setItem('authToken',data.token);
+        addDebug('Stored authToken: '+localStorage.getItem('authToken'));
+        // some APIs mis-serialize the role field; make defensive check
+        let userRole = data.user.role;
+        if (typeof userRole === 'string') {
+          try {
+            userRole = JSON.parse(userRole);
+          } catch (ex) {
+            // leave it as-is
+          }
+        }
+        userRole = Array.isArray(userRole) ? userRole[0] : userRole;
+        addDebug('Extracted userRole: '+userRole);
+        localStorage.setItem('userRole',userRole);
+        addDebug('Stored userRole: '+localStorage.getItem('userRole'));
+        localStorage.setItem('userName',data.user.username);
+        addDebug('All localStorage set, closing modal');
+        closeModal();
+        showToast(`Welcome back, ${data.user.username}! 👋`);
+        addDebug('Waiting 1500ms before redirect');
+        setTimeout(()=>{
+          const roleString=String(userRole||'');
+          const redirectUrl=roleString.includes('admin')
+            ?'admin-dashboard.html'
+            :(roleString.includes('runner')?'runner-dashboard.html':'client-dashboard.html');
+          addDebug('Final redirect URL: '+redirectUrl);
+          addDebug('AuthToken before redirect: '+localStorage.getItem('authToken'));
+          addDebug('NOW REDIRECTING');
+          window.location.href=redirectUrl
+        },1500)
+      }else{
+        addDebug('Login failed: status=' + res.status + ', message=' + (data.error || data.detail || 'Unknown error'));
+        if (res.status === 403) {
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('userRole');
+          localStorage.removeItem('userName');
+          showAlert('Session conflict detected (403). Please refresh and sign in again.');
+        } else {
+          showAlert(data.error || data.detail || `Login failed (${res.status}).`);
+        }
+      }
+    }catch(err){
+      addDebug('ERROR in API call: '+err.message);
+      showAlert('Could not connect. Is Django running?')
+    }finally{
+      setLoading('loginBtn',false)
+    }
+  } catch(outerErr) {
+    addDebug('OUTER ERROR in handleLogin: '+outerErr.message);
+    console.error('handleLogin error:', outerErr);
+    setLoading('loginBtn',false)
+  }
+  return false;
+}
+async function handleRegister(e){if(e&&typeof e.preventDefault==='function')e.preventDefault();clearAlert();setLoading('registerBtn',true);addDebug('=== REGISTRATION START ===');const username=document.getElementById('regUsername').value.trim();const email=document.getElementById('regEmail').value.trim();const phone_number=document.getElementById('regPhone').value.trim();const password=document.getElementById('regPassword').value;const location=document.getElementById('regLocation').value.trim();addDebug('Registering as: '+selectedRole);addDebug('Username: '+username);if(password.length<8){addDebug('ERROR: Password too short');showAlert('Password must be at least 8 characters.');setLoading('registerBtn',false);return false}const endpoint=selectedRole==='client'?`${API_BASE}/api/auth/register/client/`:`${API_BASE}/api/auth/register/runner/`;const body=selectedRole==='client'?{username,email,phone_number,password,location:location||'Nairobi'}:{username,email,phone_number,password};try{addDebug('POST to: '+endpoint);const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});addDebug('Response status: '+res.status);const data=await res.json();addDebug('Response data: '+JSON.stringify(data));addDebug('Token value: '+data.token);if(res.ok){addDebug('Registration successful!');addDebug('Token: '+(data.token||'NO TOKEN'));localStorage.setItem('authToken',data.token);addDebug('Stored authToken: '+localStorage.getItem('authToken'));localStorage.setItem('userRole',selectedRole);addDebug('Stored userRole: '+selectedRole);localStorage.setItem('userName',username);addDebug('All localStorage set');showToast(`Account created! Welcome to Task Buddy, ${username}! 🎉`);addDebug('Waiting 1500ms before redirect');setTimeout(()=>{const redirectUrl=selectedRole==='runner'?'runner-dashboard.html':'client-dashboard.html';addDebug('Final redirect URL: '+redirectUrl);addDebug('AuthToken before redirect: '+localStorage.getItem('authToken'));addDebug('NOW REDIRECTING');window.location.href=redirectUrl},1500)}else{const errors=Object.values(data).flat().join(' ');addDebug('Registration error: '+errors);showAlert(errors||'Registration failed. Please try again.')}}catch(err){addDebug('ERROR: '+err.message);showAlert('Could not connect. Is Django running?')}finally{setLoading('registerBtn',false)}return false}
+function showAboutModal(){if(confirm('About Us\n\nTask Buddy is Kenya\'s leading errand-running platform, connecting busy individuals with verified runners who handle daily tasks.\n\nFounded in 2024, we\'ve helped thousands save time and focus on what matters.\n\nWant to learn more?')){window.location.href='mailto:info@taskbuddy.co.ke'}}
+function showCareersModal(){if(confirm('Join Our Team! 🎉\n\nWe\'re hiring talented people across tech, operations, and support.\n\nInterested in building the future of errands in Kenya?\n\nClick OK to email us your resume.')){window.location.href='mailto:careers@taskbuddy.co.ke?subject=Job Application'}}
+function showHelpModal(){alert('Help Center 💡\n\nCommon Questions:\n\n• How do I post an errand?\n  → Sign up as a Client, click "Post Errand", fill in details\n\n• How do I become a runner?\n  → Sign up as Runner, complete verification\n\n• Payment methods?\n  → M-Pesa only\n\n• Need more help?\n  → Email: support@taskbuddy.co.ke\n  → Phone: +254 700 000 000')}
+function showSafetyModal(){alert('Your Safety Matters 🛡️\n\n✓ All runners background-checked\n✓ Runners are insured\n✓ In-app messaging (no sharing personal contacts)\n✓ 24/7 support team\n✓ Report any issues instantly\n\nYour security is our priority.')}
+function showContactModal(){if(confirm('Get In Touch 📧\n\nEmail: support@taskbuddy.co.ke\nPhone: +254 700 000 000\nWhatsApp: +254 700 000 000\n\nOffice Hours:\nMon-Fri: 8am - 8pm\nSat-Sun: 9am - 6pm\n\nClick OK to email us now.')){window.location.href='mailto:support@taskbuddy.co.ke'}}
+function showComingSoon(page){showToast(`${page} page coming soon! 🚀`,'success')}
+</script>
+</body>
+</html>
+

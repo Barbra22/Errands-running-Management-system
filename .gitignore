@@ -1,0 +1,29 @@
+# Virtual Environment
+ErrandsRunningEnv/
+
+# Django
+*.sqlite3
+*.db
+db.sqlite3
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+.env
+*.log
+.DS_Store

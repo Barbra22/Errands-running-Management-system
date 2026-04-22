@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Task Buddy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7fafc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --brand: #0f766e;
+      --brand-2: #0b5f58;
+      --ok: #059669;
+      --warn: #b45309;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 40%);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 20;
+      overflow-y: auto;
+    }
+    .sidebar-brand {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .sidebar-brand .title { font-weight: 800; font-size: 1.1rem; color: var(--brand); }
+    .sidebar-brand .small { margin-top: 2px; }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .sidebar-nav button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+    .sidebar-nav button:hover { background: #f0fdfa; }
+    .sidebar-nav button.active { background: #ccfbf1; color: #134e4a; }
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-bottom .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+    }
+    .sidebar-bottom button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+    .sidebar-bottom button:hover { background: #f0fdfa; }
+    .sidebar-bottom button.logout { color: var(--bad); }
+    .sidebar-bottom button.logout:hover { background: #fee2e2; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.brand { background: var(--brand); color: white; border-color: var(--brand); }
+    .btn.brand:hover { background: var(--brand-2); }
+    /* ── Main Content ── */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 24px 28px 40px;
+      min-height: 100vh;
+    }
+    .main-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+    }
+    .kpi .name { font-size: 0.76rem; color: var(--muted); }
+    .kpi .val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filters input, .filters select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      min-width: 160px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .chip.ok { background: #dcfce7; color: #166534; }
+    .chip.warn { background: #fef3c7; color: #92400e; }
+    .chip.bad { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none; }
+    .section-title { margin: 2px 0 10px; font-size: 1rem; font-weight: 800; }
+    .small { color: var(--muted); font-size: 0.76rem; }
+    .pager { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    @media (max-width: 900px) {
+      .sidebar { width: 200px; padding: 14px 10px; }
+      .main { margin-left: 200px; padding: 18px 16px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="title">Task Buddy</div>
+      <div class="small" id="adminHint">Admin Dashboard</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="active" data-tab="overview" onclick="setTab('overview')">Overview</button>
+      <button data-tab="users" onclick="setTab('users')">Users</button>
+      <button data-tab="errands" onclick="setTab('errands')">Errands</button>
+      <button data-tab="payments" onclick="setTab('payments')">Payments</button>
+      <button data-tab="withdrawals" onclick="setTab('withdrawals')">Withdrawals</button>
+      <button data-tab="audit" onclick="setTab('audit')">Audit Logs</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="controls">
+        <label class="small" for="pageSizeSelect">Rows</label>
+        <select id="pageSizeSelect" class="btn" style="padding:6px 8px;font-size:0.78rem" onchange="updatePageSize()">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+      <button onclick="window.location.href='index.html?stay=1'">&#127968; Home</button>
+      <button class="logout" onclick="logoutAdmin()">&#9211; Logout</button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <div class="main">
+    <div class="panel">
+      <div id="overviewTab">
+        <div class="section-title">Overview</div>
+        <div class="filters">
+          <input id="overviewStartDate" type="date" />
+          <input id="overviewEndDate" type="date" />
+          <button class="btn" onclick="loadOverview()">Apply Range</button>
+          <button class="btn" onclick="clearOverviewRange()">Clear</button>
+          <span class="small" id="overviewRangeHint">Showing all time</span>
+        </div>
+        <div class="kpis" id="kpiGrid"></div>
+      </div>
+
+      <div id="usersTab" class="hidden">
+        <div class="section-title">Users</div>
+        <div class="filters">
+          <select id="userRoleFilter" onchange="pageState.users=1;loadUsers()">
+            <option value="">All Roles</option>
+            <option value="client">Clients</option>
+            <option value="runner">Runners</option>
+            <option value="admin">Admins</option>
+          </select>
+          <select id="userStateFilter" onchange="pageState.users=1;loadUsers()">
+            <option value="">Any Status</option>
+            <option value="true">Active</option>
+            <option value="false">Suspended</option>
+          </select>
+          <input id="userStartDate" type="date" onchange="pageState.users=1;loadUsers()" />
+          <input id="userEndDate" type="date" onchange="pageState.users=1;loadUsers()" />
+          <input id="userQuery" placeholder="Search username/email/phone" onkeyup="if(event.key==='Enter')loadUsers()" />
+          <button class="btn" onclick="loadUsers()">Search</button>
+          <button class="btn" onclick="downloadCurrentViewCsv('usersTable','admin_users_current_view.csv')">Download Current View</button>
+        </div>
+        <table id="usersTable">
+          <thead>
+            <tr><th>User</th><th>Roles</th><th>Phone</th><th>Status</th><th>Joined</th><th>Action</th></tr>
+          </thead>
+          <tbody id="usersRows"></tbody>
+        </table>
+        <div id="usersPager" class="pager small"></div>
+      </div>
+
+      <div id="errandsTab" class="hidden">
+        <div class="section-title">Errands</div>
+        <div class="filters">
+          <select id="errandStatusFilter" onchange="pageState.errands=1;loadErrands()">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="assigned">Assigned</option>
+            <option value="completed">Completed</option>
+            <option value="paid">Paid</option>
+          </select>
+          <input id="errandStartDate" type="date" onchange="pageState.errands=1;loadErrands()" />
+          <input id="errandEndDate" type="date" onchange="pageState.errands=1;loadErrands()" />
+          <input id="errandQuery" placeholder="Search errand/client/runner" onkeyup="if(event.key==='Enter')loadErrands()" />
+          <button class="btn" onclick="loadErrands()">Search</button>
+          <button class="btn" onclick="downloadCurrentViewCsv('errandsTable','admin_errands_current_view.csv')">Download Current View</button>
+        </div>
+        <table id="errandsTable">
+          <thead>
+            <tr><th>Title</th><th>Status</th><th>Client</th><th>Runner</th><th>Amount</th><th>Action</th></tr>
+          </thead>
+          <tbody id="errandsRows"></tbody>
+        </table>
+        <div id="errandsPager" class="pager small"></div>
+      </div>
+
+      <div id="paymentsTab" class="hidden">
+        <div class="section-title">Payments</div>
+        <div class="filters">
+          <select id="paymentStatusFilter" onchange="pageState.payments=1;loadPayments()">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="held">Held</option>
+            <option value="released">Released</option>
+            <option value="failed">Failed</option>
+          </select>
+          <input id="paymentQuery" placeholder="Search errand/client/runner/phone" onkeyup="if(event.key==='Enter')loadPayments()" />
+          <input id="paymentStartDate" type="date" onchange="pageState.payments=1;loadPayments()" />
+          <input id="paymentEndDate" type="date" onchange="pageState.payments=1;loadPayments()" />
+          <button class="btn" onclick="loadPayments()">Search</button>
+          <button class="btn" onclick="exportPaymentsCsv()">Export CSV</button>
+          <button class="btn" onclick="downloadCurrentViewCsv('paymentsTable','admin_payments_current_view.csv')">Download Current View</button>
+        </div>
+        <table id="paymentsTable">
+          <thead>
+            <tr><th>Errand</th><th>Status</th><th>Client</th><th>Runner</th><th>Total</th><th>Created</th></tr>
+          </thead>
+          <tbody id="paymentsRows"></tbody>
+        </table>
+        <div id="paymentsPager" class="pager small"></div>
+      </div>
+
+      <div id="withdrawalsTab" class="hidden">
+        <div class="section-title">Withdrawals</div>
+        <div class="filters">
+          <select id="withdrawStatusFilter" onchange="pageState.withdrawals=1;loadWithdrawals()">
+            <option value="">Held + Released</option>
+            <option value="held">Held</option>
+            <option value="released">Released</option>
+          </select>
+          <input id="withdrawQuery" placeholder="Search runner/title/phone" onkeyup="if(event.key==='Enter')loadWithdrawals()" />
+          <input id="withdrawStartDate" type="date" onchange="pageState.withdrawals=1;loadWithdrawals()" />
+          <input id="withdrawEndDate" type="date" onchange="pageState.withdrawals=1;loadWithdrawals()" />
+          <button class="btn" onclick="loadWithdrawals()">Search</button>
+          <button class="btn" onclick="exportWithdrawalsCsv()">Export CSV</button>
+          <button class="btn" onclick="downloadCurrentViewCsv('withdrawalsTable','admin_withdrawals_current_view.csv')">Download Current View</button>
+        </div>
+        <table id="withdrawalsTable">
+          <thead>
+            <tr><th>Runner</th><th>Errand</th><th>Status</th><th>Amount</th><th>Phone</th><th>Date</th></tr>
+          </thead>
+          <tbody id="withdrawalsRows"></tbody>
+        </table>
+        <div id="withdrawalsPager" class="pager small"></div>
+      </div>
+
+      <div id="auditTab" class="hidden">
+        <div class="section-title">Audit Logs</div>
+        <div class="filters">
+          <input id="auditStartDate" type="date" onchange="pageState.audit=1;loadAuditLogs()" />
+          <input id="auditEndDate" type="date" onchange="pageState.audit=1;loadAuditLogs()" />
+          <input id="auditQuery" placeholder="Search admin/action/target" onkeyup="if(event.key==='Enter')loadAuditLogs()" />
+          <button class="btn" onclick="loadAuditLogs()">Search</button>
+          <button class="btn" onclick="downloadCurrentViewCsv('auditTable','admin_audit_current_view.csv')">Download Current View</button>
+        </div>
+        <table id="auditTable">
+          <thead>
+            <tr><th>Date</th><th>Admin</th><th>Action</th><th>Target</th><th>Notes</th></tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+        <div id="auditPager" class="pager small"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:8000';
+    let currentTab = 'overview';
+    let pageSize = 25;
+    const pageState = {
+      users: 1,
+      errands: 1,
+      payments: 1,
+      withdrawals: 1,
+      audit: 1,
+    };
+
+    function token() {
+      return localStorage.getItem('authToken');
+    }
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Token ${token()}`,
+      };
+    }
+
+    function chip(status) {
+      const s = String(status || '').toLowerCase();
+      if (['active', 'paid', 'released', 'held', 'completed', 'true'].includes(s)) return `<span class="chip ok">${status}</span>`;
+      if (['pending', 'assigned'].includes(s)) return `<span class="chip warn">${status}</span>`;
+      if (['failed', 'suspended', 'false'].includes(s)) return `<span class="chip bad">${status}</span>`;
+      return `<span class="chip">${status}</span>`;
+    }
+
+    function fmtDate(v) {
+      if (!v) return '-';
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return '-';
+      return d.toLocaleString();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.sidebar-nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('overviewTab').classList.toggle('hidden', tab !== 'overview');
+      document.getElementById('usersTab').classList.toggle('hidden', tab !== 'users');
+      document.getElementById('errandsTab').classList.toggle('hidden', tab !== 'errands');
+      document.getElementById('paymentsTab').classList.toggle('hidden', tab !== 'payments');
+      document.getElementById('withdrawalsTab').classList.toggle('hidden', tab !== 'withdrawals');
+      document.getElementById('auditTab').classList.toggle('hidden', tab !== 'audit');
+
+      if (tab === 'overview') loadOverview();
+      if (tab === 'users') loadUsers();
+      if (tab === 'errands') loadErrands();
+      if (tab === 'payments') loadPayments();
+      if (tab === 'withdrawals') loadWithdrawals();
+      if (tab === 'audit') loadAuditLogs();
+    }
+
+    function renderPager(containerId, key, totalPages) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!totalPages || totalPages <= 1) {
+        el.innerHTML = '';
+        return;
+      }
+      const current = pageState[key] || 1;
+      el.innerHTML = `
+        <button class="btn" ${current <= 1 ? 'disabled' : ''} onclick="changePage('${key}', -1)">Prev</button>
+        <span>Page ${current} of ${totalPages}</span>
+        <button class="btn" ${current >= totalPages ? 'disabled' : ''} onclick="changePage('${key}', 1)">Next</button>
+      `;
+    }
+
+    function changePage(key, delta) {
+      pageState[key] = Math.max(1, (pageState[key] || 1) + delta);
+      if (key === 'users') loadUsers();
+      if (key === 'errands') loadErrands();
+      if (key === 'payments') loadPayments();
+      if (key === 'withdrawals') loadWithdrawals();
+      if (key === 'audit') loadAuditLogs();
+    }
+
+    function updatePageSize() {
+      const select = document.getElementById('pageSizeSelect');
+      pageSize = Number(select.value || 25);
+      pageState.users = 1;
+      pageState.errands = 1;
+      pageState.payments = 1;
+      pageState.withdrawals = 1;
+      pageState.audit = 1;
+      setTab(currentTab);
+    }
+
+    function clearOverviewRange() {
+      document.getElementById('overviewStartDate').value = '';
+      document.getElementById('overviewEndDate').value = '';
+      loadOverview();
+    }
+
+    function escapeCsv(value) {
+      const text = String(value == null ? '' : value);
+      if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      return text;
+    }
+
+    function downloadCurrentViewCsv(tableId, filename) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+      const rows = Array.from(table.querySelectorAll('tbody tr')).map((tr) =>
+        Array.from(tr.querySelectorAll('td')).map((td) => td.textContent.replace(/\s+/g, ' ').trim())
+      );
+
+      const csvLines = [];
+      if (headers.length) csvLines.push(headers.map(escapeCsv).join(','));
+      for (const row of rows) {
+        csvLines.push(row.map(escapeCsv).join(','));
+      }
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function safeJson(res) {
+      const txt = await res.text();
+      try { return txt ? JSON.parse(txt) : {}; } catch { return {}; }
+    }
+
+    async function apiGet(path) {
+      const res = await fetch(`${API_BASE}${path}`, { headers: authHeaders() });
+      const data = await safeJson(res);
+      if (!res.ok) {
+        throw new Error(data.error || data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    async function apiPatch(path, body) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify(body),
+      });
+      const data = await safeJson(res);
+      if (!res.ok) {
+        throw new Error(data.error || data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    async function loadOverview() {
+      const startDate = document.getElementById('overviewStartDate').value;
+      const endDate = document.getElementById('overviewEndDate').value;
+      const data = await apiGet(`/api/admin/overview/?start_date=${startDate}&end_date=${endDate}`);
+      const k = [
+        ['Users', data.users.total],
+        ['Clients', data.users.clients],
+        ['Runners', data.users.runners],
+        ['Errands', data.errands.total],
+        ['Pending Errands', data.errands.pending],
+        ['Paid Errands', data.errands.paid],
+        ['Payments', data.payments.total],
+        ['Held Payments', data.payments.held],
+        ['Released Payments', data.payments.released],
+        ['Escrow (KSH)', data.payments.escrow_total],
+      ];
+      document.getElementById('kpiGrid').innerHTML = k.map(([name, val]) => (
+        `<div class="kpi"><div class="name">${name}</div><div class="val">${val}</div></div>`
+      )).join('');
+      const hint = document.getElementById('overviewRangeHint');
+      if (data.range && data.range.is_filtered) {
+        hint.textContent = `Showing ${data.range.start_date || '...'} to ${data.range.end_date || '...'}`;
+      } else {
+        hint.textContent = 'Showing all time';
+      }
+    }
+
+    async function loadUsers() {
+      const role = document.getElementById('userRoleFilter').value;
+      const isActive = document.getElementById('userStateFilter').value;
+      const startDate = document.getElementById('userStartDate').value;
+      const endDate = document.getElementById('userEndDate').value;
+      const q = encodeURIComponent(document.getElementById('userQuery').value.trim());
+      const data = await apiGet(`/api/admin/users/?role=${role}&is_active=${isActive}&start_date=${startDate}&end_date=${endDate}&q=${q}&page=${pageState.users}&page_size=${pageSize}`);
+      const rows = data.users || [];
+      pageState.users = data.page || pageState.users;
+      document.getElementById('usersRows').innerHTML = rows.map((u) => `
+        <tr>
+          <td><strong>${u.username}</strong><br /><span class="small">${u.email || '-'}</span></td>
+          <td>${u.roles.join(', ')}</td>
+          <td>${u.phone_number || '-'}</td>
+          <td>${chip(String(u.is_active))}</td>
+          <td>${fmtDate(u.date_joined)}</td>
+          <td>
+            <button class="btn" onclick="toggleUser(${u.id}, ${u.is_active ? "'suspend'" : "'activate'"})">${u.is_active ? 'Suspend' : 'Activate'}</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">No users found.</td></tr>';
+      renderPager('usersPager', 'users', data.total_pages || 0);
+    }
+
+    async function toggleUser(userId, action) {
+      await apiPatch(`/api/admin/users/${userId}/status/`, { action });
+      await loadUsers();
+      await loadOverview();
+    }
+
+    async function loadErrands() {
+      const status = document.getElementById('errandStatusFilter').value;
+      const startDate = document.getElementById('errandStartDate').value;
+      const endDate = document.getElementById('errandEndDate').value;
+      const q = encodeURIComponent(document.getElementById('errandQuery').value.trim());
+      const data = await apiGet(`/api/admin/errands/?status=${status}&start_date=${startDate}&end_date=${endDate}&q=${q}&page=${pageState.errands}&page_size=${pageSize}`);
+      const rows = data.errands || [];
+      pageState.errands = data.page || pageState.errands;
+      document.getElementById('errandsRows').innerHTML = rows.map((e) => `
+        <tr>
+          <td><strong>${e.title}</strong><br /><span class="small">${e.description || ''}</span></td>
+          <td>${chip(e.status)}</td>
+          <td>${e.client_username}</td>
+          <td>${e.runner_username || '-'}</td>
+          <td>KSH ${e.offered_amount}</td>
+          <td>
+            <select onchange="setErrandStatus(${e.id}, this.value)">
+              <option value="">Change...</option>
+              <option value="pending">Pending</option>
+              <option value="assigned">Assigned</option>
+              <option value="completed">Completed</option>
+              <option value="paid">Paid</option>
+            </select>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">No errands found.</td></tr>';
+      renderPager('errandsPager', 'errands', data.total_pages || 0);
+    }
+
+    async function setErrandStatus(errandId, status) {
+      if (!status) return;
+      await apiPatch(`/api/admin/errands/${errandId}/status/`, { status });
+      await loadErrands();
+      await loadOverview();
+    }
+
+    async function loadPayments() {
+      const status = document.getElementById('paymentStatusFilter').value;
+      const startDate = document.getElementById('paymentStartDate').value;
+      const endDate = document.getElementById('paymentEndDate').value;
+      const q = encodeURIComponent(document.getElementById('paymentQuery').value.trim());
+      const data = await apiGet(`/api/admin/payments/?status=${status}&start_date=${startDate}&end_date=${endDate}&q=${q}&page=${pageState.payments}&page_size=${pageSize}`);
+      const rows = data.payments || [];
+      pageState.payments = data.page || pageState.payments;
+      document.getElementById('paymentsRows').innerHTML = rows.map((p) => `
+        <tr>
+          <td><strong>${p.errand_title}</strong><br /><span class="small">#${p.id}</span></td>
+          <td>${chip(p.payment_status)}</td>
+          <td>${p.client_username}</td>
+          <td>${p.runner_username || '-'}</td>
+          <td>KSH ${p.total_amount}</td>
+          <td>${fmtDate(p.created_at)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">No payments found.</td></tr>';
+      renderPager('paymentsPager', 'payments', data.total_pages || 0);
+    }
+
+    async function loadWithdrawals() {
+      const status = document.getElementById('withdrawStatusFilter').value;
+      const startDate = document.getElementById('withdrawStartDate').value;
+      const endDate = document.getElementById('withdrawEndDate').value;
+      const q = encodeURIComponent(document.getElementById('withdrawQuery').value.trim());
+      const data = await apiGet(`/api/admin/withdrawals/?status=${status}&start_date=${startDate}&end_date=${endDate}&q=${q}&page=${pageState.withdrawals}&page_size=${pageSize}`);
+      const rows = data.withdrawals || [];
+      pageState.withdrawals = data.page || pageState.withdrawals;
+      document.getElementById('withdrawalsRows').innerHTML = rows.map((w) => `
+        <tr>
+          <td>${w.runner_username || '-'}</td>
+          <td>${w.errand_title}</td>
+          <td>${chip(w.status)}</td>
+          <td>KSH ${w.runner_amount}</td>
+          <td>${w.phone_number || '-'}</td>
+          <td>${fmtDate(w.released_at || w.created_at)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">No withdrawal records found.</td></tr>';
+      renderPager('withdrawalsPager', 'withdrawals', data.total_pages || 0);
+    }
+
+    async function loadAuditLogs() {
+      const startDate = document.getElementById('auditStartDate').value;
+      const endDate = document.getElementById('auditEndDate').value;
+      const q = encodeURIComponent(document.getElementById('auditQuery').value.trim());
+      const data = await apiGet(`/api/admin/audit-logs/?start_date=${startDate}&end_date=${endDate}&q=${q}&page=${pageState.audit}&page_size=${pageSize}`);
+      const rows = data.logs || [];
+      pageState.audit = data.page || pageState.audit;
+      document.getElementById('auditRows').innerHTML = rows.map((x) => `
+        <tr>
+          <td>${fmtDate(x.created_at)}</td>
+          <td>${x.admin_username}</td>
+          <td>${x.action_type}</td>
+          <td>${x.target_type} #${x.target_id || ''}</td>
+          <td>${x.notes || '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">No audit logs found.</td></tr>';
+      renderPager('auditPager', 'audit', data.total_pages || 0);
+    }
+
+    async function downloadCsv(path, filename) {
+      const res = await fetch(`${API_BASE}${path}`, { headers: authHeaders() });
+      if (!res.ok) {
+        const data = await safeJson(res);
+        throw new Error(data.error || `Export failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function exportPaymentsCsv() {
+      try {
+        const status = document.getElementById('paymentStatusFilter').value;
+        const q = encodeURIComponent(document.getElementById('paymentQuery').value.trim());
+        const startDate = document.getElementById('paymentStartDate').value;
+        const endDate = document.getElementById('paymentEndDate').value;
+        await downloadCsv(`/api/admin/payments/export/?status=${status}&q=${q}&start_date=${startDate}&end_date=${endDate}`, 'admin_payments.csv');
+      } catch (e) {
+        alert(e.message || 'Could not export payments CSV');
+      }
+    }
+
+    async function exportWithdrawalsCsv() {
+      try {
+        const status = document.getElementById('withdrawStatusFilter').value;
+        const q = encodeURIComponent(document.getElementById('withdrawQuery').value.trim());
+        const startDate = document.getElementById('withdrawStartDate').value;
+        const endDate = document.getElementById('withdrawEndDate').value;
+        await downloadCsv(`/api/admin/withdrawals/export/?status=${status}&q=${q}&start_date=${startDate}&end_date=${endDate}`, 'admin_withdrawals.csv');
+      } catch (e) {
+        alert(e.message || 'Could not export withdrawals CSV');
+      }
+    }
+
+    async function loadAdminProfile() {
+      const res = await fetch(`${API_BASE}/api/auth/user/`, { headers: authHeaders() });
+      const data = await safeJson(res);
+      if (!res.ok) {
+        window.location.href = 'index.html';
+        return;
+      }
+      const roles = Array.isArray(data.role) ? data.role : [];
+      if (!roles.includes('admin')) {
+        alert('Admin access required.');
+        window.location.href = 'index.html';
+        return;
+      }
+      document.getElementById('adminHint').textContent = `Signed in as ${data.username}`;
+    }
+
+    async function logoutAdmin() {
+      try {
+        await fetch(`${API_BASE}/api/auth/logout/`, { method: 'POST', headers: authHeaders() });
+      } catch {}
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userName');
+      window.location.href = 'admin-login.html';
+    }
+
+    async function boot() {
+      if (!token()) {
+        window.location.href = 'admin-login.html';
+        return;
+      }
+      try {
+        await loadAdminProfile();
+        await loadOverview();
+      } catch (e) {
+        alert(e.message || 'Could not load admin dashboard');
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
